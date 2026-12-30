@@ -81,7 +81,8 @@ func _ready() -> void:
 
 	sitting = AnimatedSprite2D.new()
 	sitting.centered = false
-	sitting.position = Vector2(48, FLOOR_Y - 160)
+	sitting.position = Vector2(30, FLOOR_Y - 160)
+	sitting.scale = Vector2(1.18, 1.0)
 	sitting.sprite_frames = _frames(["dudukkasur_00.png", "dudukkasur_01.png"], 0.45)
 	sitting.visible = false
 	add_child(sitting)
