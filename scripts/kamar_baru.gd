@@ -81,9 +81,9 @@ func _ready() -> void:
 
 	sitting = AnimatedSprite2D.new()
 	sitting.centered = false
-	sitting.position = Vector2(30, FLOOR_Y - 160)
-	sitting.scale = Vector2(1.18, 1.0)
-	sitting.sprite_frames = _frames(["dudukkasur_00.png", "dudukkasur_01.png"], 0.45)
+	sitting.position = Vector2(138, FLOOR_Y - 176)
+	sitting.scale = Vector2.ONE
+	sitting.sprite_frames = _frames(["duduk_02.png", "duduk_03.png"], 0.45)
 	sitting.visible = false
 	add_child(sitting)
 
@@ -183,7 +183,7 @@ func _interact(now: float) -> void:
 			shadow.visible = false
 			sitting.visible = true
 			sitting.play("play")
-			bg_sprite.texture = _tex("kamar-tanpa-kasur.png")
+			bg_sprite.texture = _tex("kamar.png")
 			busy_until = now + 0.6
 		"teh":
 			_set_anim(["teh_00.png", "teh_01.png", "teh_02.png", "teh_03.png"], 2.2, false)
