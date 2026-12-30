@@ -12,7 +12,7 @@ var player: AnimatedSprite2D
 var shadow: Sprite2D
 var door: Sprite2D
 var rain: AnimatedSprite2D
-var sitting: Sprite2D
+var sitting: AnimatedSprite2D
 var hint: Label
 var state := "idle"
 var door_open := false
@@ -38,6 +38,7 @@ func _frames(names: Array, fps: float) -> SpriteFrames:
 	return sf
 
 func _ready() -> void:
+	DisplayServer.window_set_size(Vector2i(1280, 720))
 	scale = Vector2(640.0 / 480.0, 360.0 / 270.0)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
@@ -77,10 +78,10 @@ func _ready() -> void:
 	add_child(player)
 	player.play("play")
 
-	sitting = Sprite2D.new()
+	sitting = AnimatedSprite2D.new()
 	sitting.centered = false
 	sitting.position = Vector2(48, FLOOR_Y - 160)
-	sitting.texture = _tex("dudukkasur_00.png")
+	sitting.sprite_frames = _frames(["dudukkasur_00.png", "dudukkasur_01.png"], 0.45)
 	sitting.visible = false
 	add_child(sitting)
 
@@ -107,11 +108,6 @@ func _process(delta: float) -> void:
 
 	if state == "sitting":
 		hint.text = "E berdiri"
-		if Input.is_action_just_pressed("ui_accept") or Input.is_key_pressed(KEY_E):
-			state = "idle"
-			sitting.visible = false
-			player.visible = true
-			shadow.visible = true
 		return
 	if now < busy_until:
 		return
@@ -138,8 +134,19 @@ func _process(delta: float) -> void:
 	shadow.position = Vector2(player.position.x + 8, FLOOR_Y - 4)
 	_update_hint()
 
-	if Input.is_key_pressed(KEY_E):
-		_interact(now)
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		var now := Time.get_ticks_msec() / 1000.0
+		if state == "sitting":
+			state = "idle"
+			sitting.visible = false
+			sitting.stop()
+			player.visible = true
+			shadow.visible = true
+			player.position.x = 150.0
+			busy_until = now + 0.4
+		elif now >= busy_until:
+			_interact(now)
 
 func _zone() -> String:
 	var x := player.position.x
@@ -171,6 +178,7 @@ func _interact(now: float) -> void:
 			player.visible = false
 			shadow.visible = false
 			sitting.visible = true
+			sitting.play("play")
 			busy_until = now + 0.6
 		"teh":
 			_set_anim(["teh_00.png", "teh_01.png", "teh_02.png", "teh_03.png"], 2.2, false)
